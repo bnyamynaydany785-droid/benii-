@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بنیامین | آزمایش رمز</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#080b14;color:white;
+font-family:Arial;text-align:center;padding:20px
+}
+h1{color:#00eaff;text-shadow:0 0 20px #00eaff}
+input,button{
+padding:14px;border-radius:10px;border:0;
+margin:7px;font-size:17px
+}
+input{background:#172238;color:white;width:230px}
+button{background:#00d9ff;color:#00121b;cursor:pointer}
+#log{
+height:350px;overflow:auto;background:#111b2d;
+border-radius:12px;padding:12px;margin-top:20px
+}
+.item{padding:9px;border-bottom:1px solid #26344b}
+.ok{color:#00ff9d}
+.bad{color:#ff7373}
+</style>
+</head>
+<body>
+
+<h1>بنیامین</h1>
+<p>آزمایشگر رمز ۷ کاراکتری</p>
+
+<input id="target" maxlength="7" placeholder="رمز آزمایشی خودت">
+<br>
+<button onclick="start()">شروع آزمایش</button>
+<button onclick="stop()">توقف</button>
+
+<h3 id="status">آماده شروع</h3>
+<div id="log"></div>
+
+<script>
+const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+let running=false;
+
+function generate(){
+let p="";
+for(let i=0;i<7;i++)
+p+=chars[Math.floor(Math.random()*chars.length)];
+return p;
+}
+
+function stop(){
+running=false;
+document.getElementById("status").textContent="متوقف شد";
+}
+
+async function start(){
+if(running)return;
+
+const target=document.getElementById("target").value;
+if(!/^[A-Za-z0-9]{7}$/.test(target)){
+alert("یک رمز آزمایشی ۷ کاراکتری وارد کن");
+return;
+}
+
+running=true;
+const log=document.getElementById("log");
+log.innerHTML="";
+
+while(running){
+const p=generate();
+const correct=p===target;
+
+const div=document.createElement("div");
+div.className="item "+(correct?"ok":"bad");
+div.textContent=p+" — "+(correct?"رمز درست است ✓":"اشتباه ✗");
+log.prepend(div);
+
+document.getElementById("status").textContent=
+"تعداد آزمایش: "+log.children.length;
+
+if(correct){
+document.getElementById("status").textContent="رمز پیدا شد ✓";
+running=false;
+break;
+}
+
+await new Promise(r=>setTimeout(r,100));
+}
+}
+</script>
+</body>
+</html>
